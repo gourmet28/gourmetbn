@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Gourmet BN — Order Online</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --slate: #2A2E35;
+    --slate-deep: #1E2128;
+    --slate-mid: #32373F;
+    --champagne: #E8E0D0;
+    --champ-dim: #C4B89A;
+    --champ-faint: #8A7F6A;
+    --sage: #7A8C6E;
+    --sage-light: #9AAD8C;
+    --gold: #C4A55A;
+    --gold-dim: #9E8344;
+    --gold-faint: rgba(196,165,90,0.15);
+    --white: #F4EFE6;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { scroll-behavior:smooth; }
+  body { background:var(--slate-deep); color:var(--champagne); font-family:'Jost',sans-serif; font-weight:300; min-height:100vh; overflow-x:hidden; }
+
+  /* NAV */
+  nav { position:fixed; top:0; left:0; right:0; z-index:100; background:rgba(30,33,40,0.95); backdrop-filter:blur(14px); border-bottom:0.5px solid rgba(196,165,90,0.2); padding:0 20px; height:60px; display:flex; align-items:center; justify-content:space-between; }
+  .nav-brand { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:400; letter-spacing:8px; color:var(--gold); }
+  .nav-cart { display:flex; align-items:center; gap:8px; background:var(--gold-faint); border:0.5px solid rgba(196,165,90,0.35); padding:8px 14px; border-radius:2px; cursor:pointer; transition:background 0.2s; }
+  .nav-cart:hover { background:rgba(196,165,90,0.25); }
+  .nav-cart-label { font-size:10px; font-weight:500; letter-spacing:2px; color:var(--gold); text-transform:uppercase; }
+  .nav-cart-count { background:var(--gold); color:var(--slate-deep); font-size:10px; font-weight:600; width:18px; height:18px; border-radius:50%; display:none; align-items:center; justify-content:center; }
+  .nav-cart-count.visible { display:flex; }
+
+  /* HERO */
+  .hero { padding:90px 24px 36px; text-align:center; position:relative; overflow:hidden; }
+  .hero::before { content:''; position:absolute; top:0; left:50%; transform:translateX(-50%); width:600px; height:300px; background:radial-gradient(ellipse,rgba(196,165,90,0.09) 0%,transparent 70%); pointer-events:none; }
+  .hero-eyebrow { font-size:9px; font-weight:400; letter-spacing:5px; color:var(--sage-light); text-transform:uppercase; margin-bottom:12px; }
+  .hero-title { font-family:'Cormorant Garamond',serif; font-size:clamp(44px,12vw,72px); font-weight:300; letter-spacing:12px; color:var(--gold); line-height:1; margin-bottom:8px; }
+  .hero-tagline { font-size:10px; font-weight:300; letter-spacing:4px; color:var(--champ-dim); text-transform:uppercase; margin-bottom:20px; }
+
+  /* TRUST BAR */
+  .trust-bar { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; border-top:0.5px solid rgba(196,165,90,0.1); border-bottom:0.5px solid rgba(196,165,90,0.1); background:rgba(196,165,90,0.04); padding:10px 0; }
+  .trust-item { display:flex; align-items:center; gap:7px; padding:6px 18px; border-right:0.5px solid rgba(196,165,90,0.12); }
+  .trust-item:last-child { border-right:none; }
+  .trust-marker { font-size:8px; color:var(--gold-dim); letter-spacing:0; }
+  .trust-text { font-size:9px; font-weight:400; letter-spacing:1.5px; color:var(--champ-dim); text-transform:uppercase; }
+  .trust-val { font-size:9px; font-weight:500; color:var(--gold); }
+
+  /* FEATURED STRIP */
+  .featured-strip { padding:20px 20px 0; }
+  .featured-strip-label { font-size:9px; font-weight:500; letter-spacing:4px; color:var(--gold); text-transform:uppercase; margin-bottom:10px; display:flex; align-items:center; gap:10px; }
+  .featured-strip-label::after { content:''; flex:1; height:0.5px; background:rgba(196,165,90,0.2); }
+  .featured-scroll { display:flex; gap:10px; overflow-x:auto; -ms-overflow-style:none; scrollbar-width:none; padding-bottom:4px; }
+  .featured-scroll::-webkit-scrollbar { display:none; }
+  .featured-chip { display:flex; align-items:center; gap:8px; border:0.5px solid rgba(196,165,90,0.3); background:rgba(196,165,90,0.05); padding:8px 14px; border-radius:2px; white-space:nowrap; cursor:pointer; transition:all 0.15s; flex-shrink:0; }
+  .featured-chip:hover { border-color:var(--gold); background:var(--gold-faint); }
+  .featured-chip-badge { font-size:7px; font-weight:600; letter-spacing:1.5px; color:var(--slate-deep); background:var(--gold); padding:2px 5px; border-radius:1px; text-transform:uppercase; }
+  .featured-chip-name { font-size:11px; font-weight:400; color:var(--champagne); }
+  .featured-chip-price { font-family:'Cormorant Garamond',serif; font-size:14px; color:var(--gold); }
+
+  /* SUB CTA STRIP */
+  .sub-cta-strip { margin:20px 20px 0; background:linear-gradient(135deg,rgba(196,165,90,0.08) 0%,rgba(122,140,110,0.06) 100%); border:0.5px solid rgba(196,165,90,0.25); padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; cursor:pointer; transition:border-color 0.2s; }
+  .sub-cta-strip:hover { border-color:rgba(196,165,90,0.5); }
+  .sub-cta-eyebrow { font-size:8px; font-weight:500; letter-spacing:2.5px; color:var(--sage-light); text-transform:uppercase; margin-bottom:4px; }
+  .sub-cta-title { font-family:'Cormorant Garamond',serif; font-size:17px; font-weight:400; color:var(--champagne); letter-spacing:1px; }
+  .sub-cta-sub { font-size:10px; color:var(--champ-faint); margin-top:2px; }
+  .sub-cta-arrow { color:var(--gold); font-size:18px; flex-shrink:0; }
+
+  /* TABS */
+  .tabs { display:flex; padding:0 24px; margin-top:20px; border-bottom:0.5px solid rgba(196,165,90,0.15); overflow-x:auto; -ms-overflow-style:none; scrollbar-width:none; position:sticky; top:60px; z-index:90; background:var(--slate-deep); }
+  .tabs::-webkit-scrollbar { display:none; }
+  .tab { padding:14px 20px; font-size:10px; font-weight:400; letter-spacing:3px; color:var(--champ-faint); text-transform:uppercase; cursor:pointer; border-bottom:2px solid transparent; transition:all 0.2s; white-space:nowrap; flex-shrink:0; }
+  .tab.active { color:var(--gold); border-bottom-color:var(--gold); }
+  .tab:hover { color:var(--champ-dim); }
+
+  /* PANELS */
+  .panel { display:none; padding:0 20px 140px; }
+  .panel.active { display:block; }
+  .panel-header { padding:28px 0 16px; display:flex; align-items:baseline; gap:16px; }
+  .panel-title { font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:400; letter-spacing:4px; color:var(--champagne); text-transform:uppercase; }
+  .panel-rule { flex:1; height:0.5px; background:linear-gradient(to right,rgba(232,224,208,0.2),transparent); }
+
+  /* DELIVERY NOTE */
+  .delivery-note { display:flex; align-items:center; gap:8px; background:rgba(154,173,140,0.06); border:0.5px solid rgba(154,173,140,0.2); padding:10px 14px; margin-bottom:16px; border-radius:2px; }
+  .delivery-note-text { font-size:10px; color:var(--champ-dim); font-weight:300; }
+
+  /* CATEGORY LABEL */
+  .category-label { font-size:9px; font-weight:500; letter-spacing:4px; color:var(--sage-light); text-transform:uppercase; padding:18px 0 8px; display:flex; align-items:center; gap:10px; }
+  .category-label::after { content:''; flex:1; height:0.5px; background:rgba(154,173,140,0.2); }
+
+  /* ITEM CARD */
+  .item-card { display:flex; justify-content:space-between; align-items:flex-start; padding:13px 0; border-bottom:0.5px solid rgba(232,224,208,0.06); gap:12px; }
+  .item-card:last-child { border-bottom:none; }
+  .item-info { flex:1; min-width:0; }
+  .item-name-row { display:flex; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap; }
+  .item-name { font-size:13px; font-weight:400; color:var(--champagne); letter-spacing:0.2px; line-height:1.4; }
+  .item-badge { font-size:7px; font-weight:500; letter-spacing:1.5px; color:var(--sage); text-transform:uppercase; border:0.5px solid var(--sage); padding:2px 6px; border-radius:2px; flex-shrink:0; }
+  .item-badge.new-badge { color:var(--gold); border-color:var(--gold); }
+  .item-desc { font-size:10px; font-weight:300; color:var(--champ-faint); line-height:1.6; font-style:italic; margin-bottom:6px; }
+  .item-right { display:flex; flex-direction:column; align-items:flex-end; gap:8px; flex-shrink:0; }
+  .item-price { font-family:'Cormorant Garamond',serif; font-size:17px; font-weight:400; color:var(--gold); white-space:nowrap; }
+
+  /* SAUCE PICKER */
+  .sauce-picker { display:flex; flex-wrap:wrap; gap:5px; margin-top:2px; }
+  .sauce-chip { font-size:9px; font-weight:400; letter-spacing:0.5px; color:var(--champ-dim); border:0.5px solid rgba(232,224,208,0.15); padding:3px 9px; border-radius:2px; cursor:pointer; transition:all 0.15s; background:transparent; white-space:nowrap; }
+  .sauce-chip:hover { border-color:rgba(196,165,90,0.4); color:var(--champ-dim); }
+  .sauce-chip.selected { border-color:var(--gold); background:var(--gold-faint); color:var(--gold); }
+  .sauce-label { font-size:8px; font-weight:500; letter-spacing:2px; color:var(--champ-faint); text-transform:uppercase; margin-bottom:4px; margin-top:6px; display:block; }
+
+  /* ADD BTN / QTY */
+  .add-btn { width:30px; height:30px; border:0.5px solid rgba(196,165,90,0.35); background:transparent; color:var(--gold); font-size:18px; font-weight:300; border-radius:2px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.15s; flex-shrink:0; }
+  .add-btn:hover { background:var(--gold-faint); border-color:var(--gold); }
+  .qty-control { display:flex; align-items:center; border:0.5px solid rgba(196,165,90,0.35); border-radius:2px; overflow:hidden; }
+  .qty-btn { width:28px; height:28px; background:transparent; border:none; color:var(--gold); font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background 0.15s; }
+  .qty-btn:hover { background:var(--gold-faint); }
+  .qty-num { font-size:12px; font-weight:400; color:var(--champagne); min-width:24px; text-align:center; }
+
+  /* ADD-ONS SECTION */
+  .addons-section { margin:4px 0 16px; background:rgba(42,46,53,0.5); border:0.5px solid rgba(232,224,208,0.07); border-radius:2px; overflow:hidden; }
+  .addons-header { padding:10px 14px; font-size:9px; font-weight:500; letter-spacing:3px; color:var(--champ-faint); text-transform:uppercase; border-bottom:0.5px solid rgba(232,224,208,0.06); background:rgba(196,165,90,0.04); display:flex; align-items:center; gap:8px; }
+  .addons-header-dot { width:4px; height:4px; background:var(--gold-dim); transform:rotate(45deg); }
+  .addon-row { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-bottom:0.5px solid rgba(232,224,208,0.05); gap:12px; }
+  .addon-row:last-child { border-bottom:none; }
+  .addon-info { flex:1; }
+  .addon-name { font-size:11px; font-weight:400; color:var(--champagne); margin-bottom:2px; }
+  .addon-desc { font-size:9px; color:var(--champ-faint); font-style:italic; }
+  .addon-right { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+  .addon-price { font-family:'Cormorant Garamond',serif; font-size:15px; color:var(--gold); }
+
+  /* DIAMOND */
+  .diamond-div { display:flex; align-items:center; gap:10px; margin:4px 0; }
+  .diamond-div::before,.diamond-div::after { content:''; flex:1; height:0.5px; background:rgba(196,165,90,0.1); }
+  .diamond-shape { width:5px; height:5px; background:var(--gold-dim); transform:rotate(45deg); flex-shrink:0; }
+
+  /* PLATTERS */
+  .advance-notice { background:rgba(196,165,90,0.05); border:0.5px solid rgba(196,165,90,0.2); padding:12px 16px; margin:0 0 16px; display:flex; align-items:center; gap:10px; }
+  .advance-notice-dot { width:5px; height:5px; background:var(--gold); transform:rotate(45deg); flex-shrink:0; }
+  .advance-notice-text { font-size:10px; font-weight:300; color:var(--champ-dim); letter-spacing:0.5px; font-style:italic; }
+  .platter-card { display:flex; justify-content:space-between; align-items:flex-start; padding:14px 0; border-bottom:0.5px solid rgba(232,224,208,0.06); gap:12px; }
+  .platter-card:last-child { border-bottom:none; }
+  .platter-info { flex:1; }
+  .platter-name { font-size:13px; font-weight:400; color:var(--champagne); margin-bottom:4px; }
+  .platter-desc { font-size:10px; font-weight:300; color:var(--champ-faint); font-style:italic; line-height:1.6; }
+  .platter-lead { font-size:8px; color:var(--champ-faint); font-style:italic; margin-top:4px; }
+  .platter-right { display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+  .platter-price { font-family:'Cormorant Garamond',serif; font-size:17px; color:var(--gold); white-space:nowrap; }
+  .enquire-btn { font-size:8px; font-weight:500; letter-spacing:1.5px; color:var(--sage-light); text-transform:uppercase; border:0.5px solid rgba(154,173,140,0.35); padding:5px 10px; border-radius:2px; cursor:pointer; background:transparent; white-space:nowrap; transition:all 0.15s; }
+  .enquire-btn:hover { background:rgba(154,173,140,0.1); border-color:var(--sage-light); }
+
+  /* CATERING UPSELL CARDS */
+  .catering-banner {
+    background:linear-gradient(135deg,rgba(196,165,90,0.1) 0%,rgba(122,140,110,0.06) 100%);
+    border:0.5px solid rgba(196,165,90,0.35);
+    padding:16px;
+    margin-bottom:20px;
+  }
+  .catering-banner-eyebrow { font-size:8px; font-weight:500; letter-spacing:3px; color:var(--gold); text-transform:uppercase; margin-bottom:6px; }
+  .catering-banner-title { font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:400; color:var(--champagne); letter-spacing:1px; margin-bottom:6px; }
+  .catering-banner-desc { font-size:10px; color:var(--champ-faint); font-weight:300; line-height:1.6; margin-bottom:12px; }
+  .catering-banner-tiers { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .catering-tier { font-size:9px; font-weight:400; letter-spacing:1px; color:var(--champ-dim); text-transform:uppercase; border:0.5px solid rgba(196,165,90,0.2); padding:4px 10px; border-radius:2px; }
+  .catering-cta { width:100%; padding:11px; background:transparent; border:0.5px solid rgba(196,165,90,0.5); color:var(--gold); font-family:'Jost',sans-serif; font-size:10px; font-weight:500; letter-spacing:2.5px; text-transform:uppercase; cursor:pointer; transition:all 0.2s; }
+  .catering-cta:hover { background:var(--gold); color:var(--slate-deep); }
+
+  .catering-footer-card {
+    margin-top:24px;
+    background:rgba(42,46,53,0.7);
+    border:0.5px solid rgba(196,165,90,0.2);
+    padding:20px;
+    text-align:center;
+  }
+  .catering-footer-label { font-size:8px; font-weight:500; letter-spacing:3px; color:var(--sage-light); text-transform:uppercase; margin-bottom:8px; }
+  .catering-footer-title { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:400; color:var(--champagne); margin-bottom:8px; }
+  .catering-footer-desc { font-size:10px; color:var(--champ-faint); line-height:1.7; margin-bottom:16px; }
+  .catering-footer-features { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:16px; }
+  .catering-feature { font-size:8px; letter-spacing:1px; color:var(--champ-dim); text-transform:uppercase; border:0.5px solid rgba(232,224,208,0.12); padding:3px 10px; border-radius:2px; }
+
+  /* MEAL PASSES — REDESIGNED */
+  .pass-hero {
+    margin:0 0 24px;
+    background:linear-gradient(160deg,rgba(196,165,90,0.1) 0%,rgba(30,33,40,0) 60%);
+    border:0.5px solid rgba(196,165,90,0.2);
+    padding:24px 20px;
+    text-align:center;
+  }
+  .pass-hero-label { font-size:8px; font-weight:500; letter-spacing:4px; color:var(--sage-light); text-transform:uppercase; margin-bottom:10px; }
+  .pass-hero-title { font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:300; color:var(--champagne); letter-spacing:2px; margin-bottom:10px; line-height:1.2; }
+  .pass-hero-title em { color:var(--gold); font-style:italic; }
+  .pass-hero-sub { font-size:11px; font-weight:300; color:var(--champ-dim); line-height:1.7; margin-bottom:18px; }
+  .pass-hero-stats { display:flex; justify-content:center; gap:0; border-top:0.5px solid rgba(196,165,90,0.15); border-bottom:0.5px solid rgba(196,165,90,0.15); padding:14px 0; margin-bottom:0; }
+  .pass-stat { flex:1; text-align:center; border-right:0.5px solid rgba(196,165,90,0.12); padding:0 12px; }
+  .pass-stat:last-child { border-right:none; }
+  .pass-stat-val { font-family:'Cormorant Garamond',serif; font-size:22px; color:var(--gold); display:block; }
+  .pass-stat-label { font-size:8px; font-weight:400; letter-spacing:1.5px; color:var(--champ-faint); text-transform:uppercase; display:block; margin-top:2px; }
+
+  .pass-savings-strip {
+    background:rgba(122,140,110,0.08);
+    border:0.5px solid rgba(154,173,140,0.2);
+    padding:10px 16px;
+    margin-bottom:20px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .pass-savings-dot { width:5px; height:5px; background:var(--sage-light); transform:rotate(45deg); flex-shrink:0; }
+  .pass-savings-text { font-size:10px; color:var(--sage-light); font-weight:300; line-height:1.5; }
+  .pass-savings-text strong { font-weight:500; color:var(--champagne); }
+
+  .pass-grid { display:grid; grid-template-columns:1fr; gap:20px; padding:8px 0; }
+  .pass-card { border:0.5px solid rgba(196,165,90,0.2); padding:20px; position:relative; background:rgba(42,46,53,0.6); transition:border-color 0.2s; }
+  .pass-card:hover { border-color:rgba(196,165,90,0.45); }
+  .pass-card.featured { border-color:rgba(196,165,90,0.55); background:rgba(196,165,90,0.05); }
+  .pass-featured-label { position:absolute; top:-1px; right:20px; background:var(--gold); color:var(--slate-deep); font-size:8px; font-weight:600; letter-spacing:2px; text-transform:uppercase; padding:3px 10px; }
+
+  .pass-card-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; }
+  .pass-card-left {}
+  .pass-plan { font-size:9px; font-weight:500; letter-spacing:3px; color:var(--sage-light); text-transform:uppercase; margin-bottom:4px; }
+  .pass-name { font-family:'Cormorant Garamond',serif; font-size:24px; font-weight:400; color:var(--champagne); letter-spacing:2px; }
+  .pass-best-for { font-size:9px; font-weight:400; letter-spacing:1px; color:var(--champ-faint); margin-top:3px; font-style:italic; }
+  .pass-icon { font-size:28px; opacity:0.7; }
+
+  .pass-desc { font-size:10px; font-weight:300; color:var(--champ-faint); font-style:italic; line-height:1.7; margin-bottom:16px; padding-bottom:14px; border-bottom:0.5px solid rgba(232,224,208,0.06); }
+
+  .pass-sizes { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .pass-size { border:0.5px solid rgba(196,165,90,0.25); padding:10px 14px; cursor:pointer; transition:all 0.15s; text-align:center; min-width:82px; position:relative; }
+  .pass-size:hover,.pass-size.selected { border-color:var(--gold); background:var(--gold-faint); }
+  .pass-size-meals { font-family:'Cormorant Garamond',serif; font-size:22px; color:var(--gold); display:block; }
+  .pass-size-label { font-size:8px; font-weight:400; letter-spacing:1.5px; color:var(--champ-dim); text-transform:uppercase; display:block; margin-top:1px; }
+  .pass-size-price { font-size:12px; font-weight:500; color:var(--champagne); display:block; margin-top:4px; }
+  .pass-size-permeal { font-size:8px; color:var(--champ-faint); display:block; margin-top:1px; }
+  .pass-size-savings { font-size:8px; color:var(--sage-light); display:block; margin-top:2px; font-weight:500; }
+
+  .pass-perks { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .pass-perk { font-size:8px; font-weight:400; letter-spacing:1px; color:var(--sage-light); text-transform:uppercase; border:0.5px solid rgba(154,173,140,0.25); padding:3px 8px; border-radius:2px; }
+
+  .pass-cta { width:100%; padding:13px; background:transparent; border:0.5px solid rgba(196,165,90,0.4); color:var(--gold); font-family:'Jost',sans-serif; font-size:10px; font-weight:500; letter-spacing:2.5px; text-transform:uppercase; cursor:pointer; transition:all 0.2s; }
+  .pass-cta:hover { background:var(--gold); color:var(--slate-deep); }
+  .pass-card.featured .pass-cta { background:rgba(196,165,90,0.12); }
+  .pass-card.featured .pass-cta:hover { background:var(--gold); color:var(--slate-deep); }
+
+  /* CART DRAWER */
+  .cart-overlay { position:fixed; inset:0; background:rgba(20,23,28,0.75); z-index:200; opacity:0; pointer-events:none; transition:opacity 0.3s; }
+  .cart-overlay.open { opacity:1; pointer-events:all; }
+  .cart-drawer { position:fixed; bottom:0; left:0; right:0; background:var(--slate); border-top:0.5px solid rgba(196,165,90,0.3); z-index:201; padding:0 20px 32px; max-height:82vh; overflow-y:auto; transform:translateY(100%); transition:transform 0.3s cubic-bezier(0.4,0,0.2,1); }
+  .cart-drawer.open { transform:translateY(0); }
+  .cart-handle { width:36px; height:3px; background:rgba(196,165,90,0.3); border-radius:2px; margin:14px auto 18px; }
+  .cart-title { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:400; letter-spacing:4px; color:var(--gold); text-transform:uppercase; padding-bottom:12px; border-bottom:0.5px solid rgba(196,165,90,0.2); margin-bottom:4px; }
+
+  .cart-upsell { padding:10px 0 12px; border-bottom:0.5px solid rgba(232,224,208,0.06); margin-bottom:4px; }
+  .cart-upsell-label { font-size:8px; font-weight:500; letter-spacing:2.5px; color:var(--champ-faint); text-transform:uppercase; margin-bottom:8px; }
+  .cart-upsell-items { display:flex; gap:8px; overflow-x:auto; -ms-overflow-style:none; scrollbar-width:none; }
+  .cart-upsell-items::-webkit-scrollbar { display:none; }
+  .upsell-chip { flex-shrink:0; border:0.5px solid rgba(196,165,90,0.2); background:rgba(42,46,53,0.7); padding:7px 12px; cursor:pointer; transition:all 0.15s; border-radius:2px; }
+  .upsell-chip:hover { border-color:var(--gold); background:var(--gold-faint); }
+  .upsell-chip.in-cart { border-color:var(--sage); background:rgba(122,140,110,0.1); }
+  .upsell-chip-name { font-size:10px; font-weight:400; color:var(--champagne); white-space:nowrap; }
+  .upsell-chip-price { font-family:'Cormorant Garamond',serif; font-size:13px; color:var(--gold); }
+
+  .cart-empty { text-align:center; padding:28px 0; font-size:12px; color:var(--champ-faint); font-style:italic; }
+  .cart-item { display:flex; justify-content:space-between; align-items:flex-start; padding:11px 0; border-bottom:0.5px solid rgba(232,224,208,0.06); gap:12px; }
+  .cart-item-info { flex:1; }
+  .cart-item-name { font-size:12px; font-weight:400; color:var(--champagne); }
+  .cart-item-sauce { font-size:9px; color:var(--champ-faint); font-style:italic; margin-top:2px; }
+  .cart-item-qty { font-size:11px; color:var(--champ-dim); min-width:24px; text-align:center; margin-top:2px; }
+  .cart-item-price { font-family:'Cormorant Garamond',serif; font-size:15px; color:var(--gold); min-width:52px; text-align:right; margin-top:2px; }
+  .cart-remove { background:none; border:none; color:var(--champ-faint); font-size:16px; cursor:pointer; padding:0 4px; line-height:1; transition:color 0.15s; }
+  .cart-remove:hover { color:#e07070; }
+
+  .cart-schedule { margin:12px 0; border:0.5px solid rgba(196,165,90,0.2); background:rgba(196,165,90,0.03); padding:12px 14px; }
+  .cart-schedule-label { font-size:8px; font-weight:500; letter-spacing:2.5px; color:var(--champ-faint); text-transform:uppercase; margin-bottom:10px; }
+  .schedule-row { display:flex; gap:8px; margin-bottom:8px; }
+  .schedule-row:last-child { margin-bottom:0; }
+  .schedule-section-label { font-size:8px; color:var(--champ-faint); margin-bottom:6px; letter-spacing:1px; text-transform:uppercase; }
+  .schedule-btn { flex:1; padding:8px 6px; background:transparent; border:0.5px solid rgba(232,224,208,0.12); border-radius:2px; color:var(--champ-dim); font-family:'Jost',sans-serif; font-size:10px; cursor:pointer; transition:all 0.15s; text-align:center; }
+  .schedule-btn:hover { border-color:rgba(196,165,90,0.35); }
+  .schedule-btn.selected { border-color:var(--gold); background:var(--gold-faint); color:var(--gold); }
+
+  .cart-total-row { display:flex; justify-content:space-between; align-items:baseline; padding:14px 0 6px; border-top:0.5px solid rgba(196,165,90,0.25); margin-top:8px; }
+  .cart-total-label { font-size:10px; font-weight:500; letter-spacing:3px; color:var(--champ-dim); text-transform:uppercase; }
+  .cart-total-amount { font-family:'Cormorant Garamond',serif; font-size:26px; color:var(--gold); }
+  .cart-delivery-note { font-size:9px; color:var(--champ-faint); text-align:right; margin-bottom:14px; font-style:italic; }
+
+  .whatsapp-btn { width:100%; padding:15px; background:#25D366; border:none; color:white; font-family:'Jost',sans-serif; font-size:11px; font-weight:500; letter-spacing:2.5px; text-transform:uppercase; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; transition:background 0.2s; border-radius:2px; }
+  .whatsapp-btn:hover { background:#1fb855; }
+  .whatsapp-icon { width:18px; height:18px; fill:white; }
+  .cart-note { text-align:center; font-size:9px; color:var(--champ-faint); margin-top:10px; letter-spacing:0.5px; }
+
+  /* FOOTER */
+  footer { position:fixed; bottom:0; left:0; right:0; background:rgba(30,33,40,0.97); border-top:0.5px solid rgba(196,165,90,0.15); padding:10px 20px; text-align:center; font-size:9px; color:var(--champ-faint); letter-spacing:1px; z-index:50; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+  .panel.active .item-card,.panel.active .pass-card,.panel.active .platter-card { animation:fadeUp 0.25s ease forwards; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+  .live-dot { display:inline-block; width:5px; height:5px; border-radius:50%; background:var(--sage-light); margin-right:6px; animation:pulse 2s ease-in-out infinite; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">GOURMET</div>
+  <div class="nav-cart" onclick="toggleCart()">
+    <span class="nav-cart-label">Order</span>
+    <span class="nav-cart-count" id="cartCount">0</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">Bandar Seri Begawan, Brunei</div>
+  <div class="hero-title">GOURMET</div>
+  <div class="hero-tagline">Where Flavour Meets Convenience</div>
+</div>
+
+<!-- TRUST BAR -->
+<div class="trust-bar">
+  <div class="trust-item">
+    <span class="trust-marker">◆</span>
+    <span class="trust-text"><span class="trust-val">Est. 2019</span></span>
+  </div>
+  <div class="trust-item">
+    <span class="trust-marker">◆</span>
+    <span class="trust-text"><span class="trust-val">Fresh Ingredients</span> · Daily</span>
+  </div>
+  <div class="trust-item">
+    <span class="trust-marker">◆</span>
+    <span class="trust-text"><span class="trust-val">Mon – Sat</span> · Delivery</span>
+  </div>
+</div>
+
+<!-- FEATURED CHIPS -->
+<div class="featured-strip">
+  <div class="featured-strip-label">On The Menu</div>
+  <div class="featured-scroll">
+    <div class="featured-chip" onclick="switchTab('delivery');scrollToItem('Seoul Beef Bowl')">
+      <span class="featured-chip-badge">New</span>
+      <span class="featured-chip-name">Seoul Beef Bowl</span>
+      <span class="featured-chip-price">$11.90</span>
+    </div>
+    <div class="featured-chip" onclick="switchTab('delivery');scrollToItem('Panko Chicken Aglio Olio')">
+      <span class="featured-chip-badge">New</span>
+      <span class="featured-chip-name">Panko Chicken Aglio Olio</span>
+      <span class="featured-chip-price">$11.90</span>
+    </div>
+    <div class="featured-chip" onclick="switchTab('delivery');scrollToItem('Baked Salmon Bowl')">
+      <span class="featured-chip-badge">Most Loved</span>
+      <span class="featured-chip-name">Baked Salmon Bowl</span>
+      <span class="featured-chip-price">$11.90</span>
+    </div>
+    <div class="featured-chip" onclick="switchTab('delivery');scrollToItem('Premium Flank Steak Bowl')">
+      <span class="featured-chip-badge">Premium</span>
+      <span class="featured-chip-name">Flank Steak Bowl</span>
+      <span class="featured-chip-price">$13.90</span>
+    </div>
+  </div>
+</div>
+
+<!-- SUB CTA STRIP -->
+<div class="sub-cta-strip" onclick="switchTab('passes')">
+  <div class="sub-cta-left">
+    <div class="sub-cta-eyebrow">Healthier Choices — from $10 / meal</div>
+    <div class="sub-cta-title">Stop Deciding. Start Eating Well.</div>
+    <div class="sub-cta-sub">Macro-counted plans · Mon–Sat delivery · No daily hassle</div>
+  </div>
+  <div class="sub-cta-arrow">›</div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('delivery')">Ala-Carte</div>
+  <div class="tab" onclick="switchTab('platters')">Sharing Platters</div>
+  <div class="tab" onclick="switchTab('passes')">Healthier Choices</div>
+</div>
+
+<!-- 
+     DELIVERY PANEL
+ -->
+<div class="panel active" id="panel-delivery">
+  <div class="panel-header">
+    <div class="panel-title">Delivery Menu</div>
+    <div class="panel-rule"></div>
+  </div>
+
+  <div class="delivery-note">
+    <span class="delivery-note-text"><span class="live-dot"></span>Mon–Sat delivery &nbsp;·&nbsp; Delivery fee calculated at checkout &nbsp;·&nbsp; Specify your sauce preference below each item</span>
+  </div>
+
+  <!-- ADD-ONS -->
+  <div class="addons-section">
+    <div class="addons-header"><div class="addons-header-dot"></div> Enhance Your Meal — Add-ons</div>
+    <div class="addon-row">
+      <div class="addon-info">
+        <div class="addon-name">Extra Protein Portion</div>
+        <div class="addon-desc">Additional serving of your meal's protein — chicken, beef, or fish</div>
+      </div>
+      <div class="addon-right">
+        <span class="addon-price">$3.00</span>
+        <div class="add-btn" onclick="addItem(this,'Add-on: Extra Protein',3.00,null)">+</div>
+      </div>
+    </div>
+    <div class="addon-row">
+      <div class="addon-info">
+        <div class="addon-name">Extra Sauce</div>
+        <div class="addon-desc">Chimichurri, teriyaki, honey mustard, garlic yogurt or salsa</div>
+      </div>
+      <div class="addon-right">
+        <span class="addon-price">$1.50</span>
+        <div class="add-btn" onclick="addItem(this,'Add-on: Extra Sauce',1.50,null)">+</div>
+      </div>
+    </div>
+    <div class="addon-row">
+      <div class="addon-info">
+        <div class="addon-name">Extra Side</div>
+        <div class="addon-desc">Garlic rice, roasted vegetables, slaw, or sweet potato fries</div>
+      </div>
+      <div class="addon-right">
+        <span class="addon-price">$2.50</span>
+        <div class="add-btn" onclick="addItem(this,'Add-on: Extra Side',2.50,null)">+</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POULTRY -->
+  <div class="category-label">Poultry</div>
+
+  <div class="item-card" data-item="Herb Grilled Chicken Bowl">
+    <div class="item-info">
+      <div class="item-name-row"><span class="item-name">Herb Grilled Chicken Bowl</span></div>
+      <div class="item-desc">grilled chicken breast, garlic rice, roasted vegetables, soft-boiled egg</div>
+      <span class="sauce-label">Choose Sauce</span>
+      <div class="sauce-picker" data-item="Herb Grilled Chicken Bowl">
+        <span class="sauce-chip" onclick="selectSauce(this,'Herb Grilled Chicken Bowl','Teriyaki')">Teriyaki</span>
+        <span class="sauce-chip" onclick="selectSauce(this,'Herb Grilled Chicken Bowl','Chimichurri')">Chimichurri</span>
+      </div>
+    </div>
+    <div class="item-right">
+      <span class="item-price">$8.90</span>
+      <div class="add-btn" onclick="addItem(this,'Herb Grilled Chicken Bowl',8.90,'Herb Grilled Chicken Bowl')">+</div>
+    </div>
+  </div>
+
+  <div class="item-card" data-item="Panko Crusted Chicken">
+    <div class="item-info">
+      <div class="item-name-row"><span class="item-name">Panko Crusted Chicken</span></div>
+      <div class="item-desc">panko crusted chicken, cabbage slaw, garlic rice</div>
+      <span class="sauce-label">Choose Sauce</span>
+      <div class="sauce-picker" data-item="Panko Crusted Chicken">
+        <span class="sauce-chip" onclick="selectSauce(this,'Panko Crusted Chicken','Lemon Mayo')">Lemon Mayo</span>
+        <span class="sauce-chip" onclick="selectSauce(this,'Panko Crusted Chicken','Sriracha Mayo')">Sriracha Mayo</span>
+      </div>
+    </div>
+    <div class="item-right">
+      <span class="item-price">$7.90</span>
+      <div class="add-btn" onclick="addItem(this,'Panko Crusted Chicken',7.90,'Panko Crusted Chicken')">+</div>
+    </div>
+  </div>
+
+  <div class="item-card" data-item="Smoky Chicken Burrito Bowl">
+    <div class="item-info">
+      <div class="item-name-row"><span class="item-name">Smoky Chicken Burrito Bowl</span></div>
+      <div class="item-desc">smoky spiced chicken, charred corn, garlic rice, salsa, garlic yogurt</div>
+    </div>
+    <div class="item-right">
+      <span class="item-price">$8.90</span>
+      <div class="add-btn" onclick="addItem(this,'Smoky Chicken Burrito Bowl',8.90,null)">+</div>
+    </div>
+  </div>
+
+  <div class="item-card" data-item="Baked Chicken and Sweet Potato Fries">
+    <div class="item-info">
+      <div class="item-name-row"><span class="item-name">Baked Chicken &amp; Sweet Potato Fries</span></div>
+      <div class="item-desc">baked chicken, sweet potato fries, roasted vegetables, slaw</div>
+      <span class="sauce-label">Choose Sauce</span>
+      <div class="sauce-picker" data-item="Baked Chicken and Sweet Potato Fries">
+        <span class="sauce-chip" onclick="selectSauce(this,'Baked Chicken and Sweet Potato Fries','Teriyaki')">Teriyaki</span>
+        <span class="sauce-chip" onclick="selectSauce(this,'Baked Chicken and Sweet Potato Fries','Salsa')">Salsa</span>
+        <span class="sauce-chip" onclick="selectSauce(this,'Baked Chicken and Sweet Potato Fries','Honey Mustard')">Honey Mustard</span>
+      </div>
+    </div>
+    <div class="item-right">
+      <span class="item-price">$9.90</span>
+      <div class="add-btn" onclick="addItem(this,'Baked Chicken and Sweet Potato Fries',9.90,'Baked Chicken and Sweet Potato Fries')">+</div>
+    </div>
+  </div>
+
+  <div class="item-card" data-item="Lemon Herb Chicken with Caulirice">
+    <div class="item-info">
+      <div class="item-name-row"><span class="item-name">Lemon Herb Chicken with Caulirice</span></div>
+      <div class="item-desc">baked chicken breast, cauliflower rice, roasted vegetables, slaw, soft-boiled egg</div>
+      <span class="sauce-label">Choose Sauce</span>
+      <div class="sauce-picker" data-item="Lemon Herb Chicken with Caulirice">
+        <span class="sauce-chip" onclick="selectSauce(this,'Lemon Herb Chicken with Caulirice','Chimichurri')">Chimichurri</span>
+        <span class="sauce-chip" onclick="selectSauce(this,'Lemon Herb Chicken with Caulirice','Salsa')">Salsa</span>
+      </div>
+    </div>
+    <div class="item-right">
+      <span class="item-price">$8.90</span>
+      <div class="add-btn" onclick="addItem(this,'Lemon Herb Chicken with Caulirice',8.90,'Lemon Herb Chicken with Caulirice')">+</div>
+    </div>
+  </div>
+
+  <div class="diamond-div"><div class="diamond-shape"></div></div>
+  <div class="category-label">Meat</div>
+
+  <div class="item-card" data-item="Garlic Beef Don">
+    <div class="item-info">
+      <div class="item-name-row"><span class="item-name">Garlic Beef Don</span></div>
+      <div class="item-desc">beef slices, garlic rice, edamame, slaw, soft-boiled egg</div>
+      <span class="sauce-label">Choose Sauce</span>
+      <div class="sauce-picker" data-item="Garlic Beef Don">
+        <span class="sauce-chip" onclick="selectSauce(this,'Garlic Beef Don','Teriyaki')">Teriyaki</span>
+        <span class="sauce-chip" onclick="selectSauce(this,'Garlic Beef Don','Honey BBQ')">Honey BBQ</span>
+      </div>
+    </div>
+    <div class="item-right">
+      <span class="item-price">$11.90</span>
+      <div class="add-btn" onclick="addItem(this,'Garlic Beef Don',11.90,'Garlic Beef Don')">+</div>
+    </div>
+  </div>
+
+  <div class="item-card" data-item="Smoky Beef Burrito Bowl">
+    <div class="item-info">
+      <div class="item-name-row"><span class="item-name">Smoky Beef Burrito Bowl</span></div>
+      <div class="item-desc">smoky spiced beef, charred corn, garlic rice, salsa, garlic yogurt</div>
+    </div>
+    <div class="item-right">
+      <span class="item-price">$9.90</span>
+      <div class="add-btn" onclick="addItem(this,'Smoky Beef Burrito Bowl',9.90,null)">+</div>
+    </div>
+  </div>
+
+  <div class="item-card" data-item="Flank Steak Garden Bowl">
+    <div class="item-info">
+      <div class="item-name-row"><span class="item-name">Flank Steak Garden Bowl</span></div>
+      <div class="item-desc">beef slices, garden salad, soft-boiled egg, roasted sesame drizzle, extra roasted vegetables</div>
+      <span class="sauce-label">Choose Sauce</span>
+      <div class="sauce-picker" data-item="Flank Steak Garden Bowl">
+        <span class="sauce-chip" onclick="selectSauce(this,'Flank Steak Garden Bowl','Honey Mustard')">Honey Mustard</span>
+        <span class="sauce-chip" onclick="selectSauce(this,'Flank Steak Garden Bowl','Garlic Yogurt')">Garlic Yogurt</span>
+      </div>
+    </div>
+    <div class="item-right">
+      <span class="item-price">$8.90</span>
+      <div class="add-btn" onclick="addItem(this,'Flank Steak Garden Bowl',8.90,'Flank Steak Garden Bowl')">+</div>
+    </div>
+  </div>
+
+  <div class="item-card" data-item="Premium Flank Steak Bowl">
+    <div class="item-info">
+      <div class="item-name-row"><span class="item-name">Premium Flank Steak Bowl</span></div>
+      <div class="item-desc">grilled flank steak, charred corn, roasted vegetables, garlic rice</div>
+      <span class="sauce-label">Choose Sauce</span>
+      <div class="sauce-picker" data-item="Premium Flank Steak Bowl">
+        <span class="sauce-chip" onclick="selectSauce(this,'Premium Flank Steak Bowl','Chimichurri')">Chimichurri</span>
+        <span class="sauce-chip" onclick="selectSauce(this,'Premium Flank Steak Bowl','Beef Jus')">Beef Jus</span>
+      </div>
+    </div>
+    <div class="item-right">
+      <span class="item-price">$13.90</span>
+      <div class="add-btn" onclick="addItem(this,'Premium Flank Steak Bowl',13.90,'Premium Flank Steak Bowl')">+</div>
+    </div>
+  </div>
+
+  <div class="item-card" data-item="Seoul Beef Bowl">
+    <div class="item-info">
+      <div class="item-name-row">
+        <span class="item-name">Seoul Beef Bowl</span>
+        <span class="item-badge new-badge">New</span>
+      </div>
+      <div class="item-desc">beef bites, garlic rice, edamame, slaw, sesame seeds, honey bbq sauce</div>
+    </div>
+    <div class="item-right">
+      <span class="item-price">$11.90</span>
+      <div class="add-btn" onclick="addItem(this,'Seoul Beef Bowl',11.90,null)">+</div>
+    </div>
+  </div>
+
+  <div class="diamond-div"><div class="diamond-shape"></div></div>
+  <div class="category-label">Seafood</div>
+
+  <div class="item-card" data-item="Baked Salmon Bowl">
+    <div class="item-info">
+      <div class="item-name-row">
+        <span class="item-name">Baked Salmon Bowl</span>
+        <span class="item-badge">Most Loved</span>
+      </div>
+      <div class="item-desc">baked salmon, rice, slaw, soft-boiled egg, roasted vegetables</div>
+      <span class="sauce-label">Choose Sauce</span>
+      <div class="sauce-picker" data-item="Baked Salmon Bowl">
+        <span class="sauce-chip" onclick="selectSauce(this,'Baked Salmon Bowl','Teriyaki')">Teriyaki</span>
+        <span class="sauce-chip" onclick="selectSauce(this,'Baked Salmon Bowl','Chimichurri')">Chimichurri</span>
+        <span class="sauce-chip" onclick="selectSauce(this,'Baked Salmon Bowl','Honey Dijon')">Honey Dijon</span>
+      </div>
+    </div>
+    <div class="item-right">
+      <span class="item-price">$11.90</span>
+      <div class="add-btn" onclick="addItem(this,'Baked Salmon Bowl',11.90,'Baked Salmon Bowl')">+</div>
+    </div>
+  </div>
+
+  <div class="item-card" data-item="Seared Tuna Bowl">
+    <div class="item-info">
+      <div class="item-name-row"><span class="item-name">Seared Tuna Bowl</span></div>
+      <div class="item-desc">seared tuna, rice, slaw, soft-boiled egg, roasted vegetables</div>
+      <span class="sauce-label">Choose Sauce</span>
+      <div class="sauce-picker" data-item="Seared Tuna Bowl">
+        <span class="sauce-chip" onclick="selectSauce(this,'Seared Tuna Bowl','Teriyaki')">Teriyaki</span>
+        <span class="sauce-chip" onclick="selectSauce(this,'Seared Tuna Bowl','Honey Dijon')">Honey Dijon</span>
+      </div>
+    </div>
+    <div class="item-right">
+      <span class="item-price">$11.90</span>
+      <div class="add-btn" onclick="addItem(this,'Seared Tuna Bowl',11.90,'Seared Tuna Bowl')">+</div>
+    </div>
+  </div>
+
+  <div class="item-card" data-item="Chimichurri Mackerel Bowl">
+    <div class="item-info">
+      <div class="item-name-row"><span class="item-name">Chimichurri Mackerel Bowl</span></div>
+      <div class="item-desc">grilled mackerel with house chimichurri, garlic rice, slaw, roasted vegetables</div>
+    </div>
+    <div class="item-right">
+      <span class="item-price">$9.90</span>
+      <div class="add-btn" onclick="addItem(this,'Chimichurri Mackerel Bowl',9.90,null)">+</div>
+    </div>
+  </div>
+
+  <div class="item-card" data-item="Garlic Butter Prawn Bowl">
+    <div class="item-info">
+      <div class="item-name-row"><span class="item-name">Garlic Butter Prawn Bowl</span></div>
+      <div class="item-desc">garlic butter prawns, rice, slaw, roasted vegetables</div>
+      <span class="sauce-label">Choose Sauce</span>
+      <div class="sauce-picker" data-item="Garlic Butter Prawn Bowl">
+        <span class="sauce-chip" onclick="selectSauce(this,'Garlic Butter Prawn Bowl','Lemon Herb Drizzle')">Lemon Herb</span>
+        <span class="sauce-chip" onclick="selectSauce(this,'Garlic Butter Prawn Bowl','Chimichurri')">Chimichurri</span>
+      </div>
+    </div>
+    <div class="item-right">
+      <span class="item-price">$9.90</span>
+      <div class="add-btn" onclick="addItem(this,'Garlic Butter Prawn Bowl',9.90,'Garlic Butter Prawn Bowl')">+</div>
+    </div>
+  </div>
+
+  <div class="diamond-div"><div class="diamond-shape"></div></div>
+  <div class="category-label">Pasta</div>
+
+  <div class="item-card" data-item="Basil Pesto Chicken Linguine">
+    <div class="item-info">
+      <div class="item-name-row"><span class="item-name">Basil Pesto Chicken Linguine</span></div>
+      <div class="item-desc">linguine, in-house basil pesto, grilled chicken, parmesan</div>
+    </div>
+    <div class="item-right">
+      <span class="item-price">$10.90</span>
+      <div class="add-btn" onclick="addItem(this,'Basil Pesto Chicken Linguine',10.90,null)">+</div>
+    </div>
+  </div>
+
+  <div class="item-card" data-item="Basil Pesto Salmon Linguine">
+    <div class="item-info">
+      <div class="item-name-row"><span class="item-name">Basil Pesto Salmon Linguine</span></div>
+      <div class="item-desc">linguine, in-house basil pesto, flaky salmon, parmesan</div>
+    </div>
+    <div class="item-right">
+      <span class="item-price">$11.90</span>
+      <div class="add-btn" onclick="addItem(this,'Basil Pesto Salmon Linguine',11.90,null)">+</div>
+    </div>
+  </div>
+
+  <div class="item-card" data-item="Creamy Carbonara">
+    <div class="item-info">
+      <div class="item-name-row"><span class="item-name">Creamy Carbonara</span></div>
+      <div class="item-desc">linguine, chicken, parmesan, creamy carbonara sauce</div>
+    </div>
+    <div class="item-right">
+      <span class="item-price">$11.90</span>
+      <div class="add-btn" onclick="addItem(this,'Creamy Carbonara',11.90,null)">+</div>
+    </div>
+  </div>
+
+  <div class="item-card" data-item="Aglio Olio Chicken">
+    <div class="item-info">
+      <div class="item-name-row"><span class="item-name">Aglio Olio Chicken</span></div>
+      <div class="item-desc">linguine, garlic, olive oil, chilli flakes, chicken</div>
+    </div>
+    <div class="item-right">
+      <span class="item-price">$10.90</span>
+      <div class="add-btn" onclick="addItem(this,'Aglio Olio Chicken',10.90,null)">+</div>
+    </div>
+  </div>
+
+  <div class="item-card" data-item="Aglio Olio Salmon">
+    <div class="item-info">
+      <div class="item-name-row"><span class="item-name">Aglio Olio Salmon</span></div>
+      <div class="item-desc">linguine, garlic, olive oil, chilli flakes, flaky salmon</div>
+    </div>
+    <div class="item-right">
+      <span class="item-price">$11.90</span>
+      <div class="add-btn" onclick="addItem(this,'Aglio Olio Salmon',11.90,null)">+</div>
+    </div>
+  </div>
+
+  <div class="item-card" data-item="Panko Chicken Aglio Olio">
+    <div class="item-info">
+      <div class="item-name-row">
+        <span class="item-name">Panko Chicken Aglio Olio</span>
+        <span class="item-badge new-badge">New</span>
+      </div>
+      <div class="item-desc">linguine, garlic, olive oil, chilli flakes, panko crusted chicken, parmesan</div>
+    </div>
+    <div class="item-right">
+      <span class="item-price">$11.90</span>
+      <div class="add-btn" onclick="addItem(this,'Panko Chicken Aglio Olio',11.90,null)">+</div>
+    </div>
+  </div>
+</div>
+
+<!-- 
+     SHARING PLATTERS PANEL
+ -->
+<div class="panel" id="panel-platters">
+  <div class="panel-header">
+    <div class="panel-title">Sharing Platters</div>
+    <div class="panel-rule"></div>
+  </div>
+
+  <!-- CATERING UPSELL — TOP -->
+  <div class="catering-banner">
+    <div class="catering-banner-eyebrow">Corporate &amp; Event Catering</div>
+    <div class="catering-banner-title">Planning Something Bigger?</div>
+    <div class="catering-banner-desc">For gatherings of 20 or more, our catering packages offer custom menus, full tray setups, and dedicated coordination — all handled for you.</div>
+    <div class="catering-banner-tiers">
+      <span class="catering-tier">Essential</span>
+      <span class="catering-tier">Celebration</span>
+      <span class="catering-tier">Prestige</span>
+    </div>
+    <button class="catering-cta" onclick="enquireCatering()">Enquire About Catering</button>
+  </div>
+
+  <div class="advance-notice">
+    <div class="advance-notice-dot"></div>
+    <div class="advance-notice-text">Advance order required · Lead time varies by item · Tap Enquire to confirm your date via WhatsApp</div>
+  </div>
+
+  <div class="category-label">Grill &amp; Roast</div>
+
+  <div class="platter-card">
+    <div class="platter-info">
+      <div class="platter-name">The Gourmet Mixed Grill</div>
+      <div class="platter-desc">grilled lamb, grilled steak, roasted chicken, roasted potatoes &amp; vegetables, chimichurri</div>
+      <div class="platter-lead">⏱ 48hr advance · Serves 4–6</div>
+    </div>
+    <div class="platter-right">
+      <span class="platter-price">$108</span>
+      <button class="enquire-btn" onclick="enquirePlatter('The Gourmet Mixed Grill',108)">Enquire</button>
+    </div>
+  </div>
+
+  <div class="platter-card">
+    <div class="platter-info">
+      <div class="platter-name">Gourmet Surf &amp; Turf</div>
+      <div class="platter-desc">grilled king prawns, seared steak, roasted potatoes &amp; vegetables, chimichurri</div>
+      <div class="platter-lead">⏱ 48hr advance · Serves 4–6</div>
+    </div>
+    <div class="platter-right">
+      <span class="platter-price">$153</span>
+      <button class="enquire-btn" onclick="enquirePlatter('Gourmet Surf and Turf',153)">Enquire</button>
+    </div>
+  </div>
+
+  <div class="platter-card">
+    <div class="platter-info">
+      <div class="platter-name">Herb Roasted Whole Chicken</div>
+      <div class="platter-desc">roasted chicken, roasted vegetables, roasted potatoes, in-house made sauce</div>
+      <div class="platter-lead">⏱ 24hr advance · Serves 2–3</div>
+    </div>
+    <div class="platter-right">
+      <span class="platter-price">$28</span>
+      <button class="enquire-btn" onclick="enquirePlatter('Herb Roasted Whole Chicken',28)">Enquire</button>
+    </div>
+  </div>
+
+  <div class="platter-card">
+    <div class="platter-info">
+      <div class="platter-name">Angus Tomahawk</div>
+      <div class="platter-desc">slow-charcoal roasted angus tomahawk, roasted vegetables, beef jus or chimichurri</div>
+      <div class="platter-lead">⏱ 48hr advance · Serves 2–3</div>
+    </div>
+    <div class="platter-right">
+      <span class="platter-price">$125</span>
+      <button class="enquire-btn" onclick="enquirePlatter('Angus Tomahawk',125)">Enquire</button>
+    </div>
+  </div>
+
+  <div class="platter-card">
+    <div class="platter-info">
+      <div class="platter-name">Herb Rosemary Lamb Shoulder</div>
+      <div class="platter-desc">marinated lamb shoulder, roasted vegetables, creamed potato or herbed rice</div>
+      <div class="platter-lead">⏱ 48hr advance · Serves 3–4</div>
+    </div>
+    <div class="platter-right">
+      <span class="platter-price">$90</span>
+      <button class="enquire-btn" onclick="enquirePlatter('Herb Rosemary Lamb Shoulder',90)">Enquire</button>
+    </div>
+  </div>
+
+  <div class="platter-card">
+    <div class="platter-info">
+      <div class="platter-name">Slow Roast Leg of Lamb</div>
+      <div class="platter-desc">slow-charcoal roasted whole leg of lamb, roasted vegetables, potato, lamb jus and chimichurri</div>
+      <div class="platter-lead">⏱ 72hr advance · Serves 6–8</div>
+    </div>
+    <div class="platter-right">
+      <span class="platter-price">$170</span>
+      <button class="enquire-btn" onclick="enquirePlatter('Slow Roast Leg of Lamb',170)">Enquire</button>
+    </div>
+  </div>
+
+  <div class="platter-card">
+    <div class="platter-info">
+      <div class="platter-name">Braised Lamb Shank Trio</div>
+      <div class="platter-desc">three slow-braised lamb shanks, creamed potato, roasted vegetables, lamb jus or chimichurri</div>
+      <div class="platter-lead">⏱ 48hr advance · Serves 3</div>
+    </div>
+    <div class="platter-right">
+      <span class="platter-price">$71</span>
+      <button class="enquire-btn" onclick="enquirePlatter('Braised Lamb Shank Trio',71)">Enquire</button>
+    </div>
+  </div>
+
+  <div class="diamond-div"><div class="diamond-shape"></div></div>
+  <div class="category-label">Seafood</div>
+
+  <div class="platter-card">
+    <div class="platter-info">
+      <div class="platter-name">The Ocean Platter</div>
+      <div class="platter-desc">breaded prawns, calamari, cheese baked mussels, baked salmon fillets, special in-house dip</div>
+      <div class="platter-lead">⏱ 48hr advance · Serves 4–6</div>
+    </div>
+    <div class="platter-right">
+      <span class="platter-price">$125</span>
+      <button class="enquire-btn" onclick="enquirePlatter('The Ocean Platter',125)">Enquire</button>
+    </div>
+  </div>
+
+  <div class="platter-card">
+    <div class="platter-info">
+      <div class="platter-name">King Prawn Cocktail</div>
+      <div class="platter-desc">whole hot-smoked king prawns, microgreens, house cocktail dip — an elegant centrepiece for any occasion</div>
+      <div class="platter-lead">⏱ 48hr advance · Serves 4–6</div>
+    </div>
+    <div class="platter-right">
+      <span class="platter-price">$110</span>
+      <button class="enquire-btn" onclick="enquirePlatter('King Prawn Cocktail',110)">Enquire</button>
+    </div>
+  </div>
+
+  <div class="diamond-div"><div class="diamond-shape"></div></div>
+  <div class="category-label">Sharing Salads</div>
+
+  <div class="platter-card">
+    <div class="platter-info">
+      <div class="platter-name">Classic Caesar Sharing Salad</div>
+      <div class="platter-desc">romaine, crunchy croutons, parmesan, grilled chicken breast slices, creamy caesar dressing</div>
+      <div class="platter-lead">⏱ 24hr advance · Serves 4–6</div>
+    </div>
+    <div class="platter-right">
+      <span class="platter-price">$38</span>
+      <button class="enquire-btn" onclick="enquirePlatter('Classic Caesar Sharing Salad',38)">Enquire</button>
+    </div>
+  </div>
+
+  <div class="platter-card">
+    <div class="platter-info">
+      <div class="platter-name">Citrus Salmon &amp; Avocado Salad</div>
+      <div class="platter-desc">mixed greens, avocado, cherry tomatoes, red onion, capers, in-house dill &amp; lemon dressing</div>
+      <div class="platter-lead">⏱ 24hr advance · Serves 4–6</div>
+    </div>
+    <div class="platter-right">
+      <span class="platter-price">$53</span>
+      <button class="enquire-btn" onclick="enquirePlatter('Citrus Salmon and Avocado Salad',53)">Enquire</button>
+    </div>
+  </div>
+
+  <div class="platter-card">
+    <div class="platter-info">
+      <div class="platter-name">Lemon Herb Couscous Salad</div>
+      <div class="platter-desc">fluffy couscous, cherry tomatoes, corn, red onion, crumbled feta, zesty lemon herb vinaigrette</div>
+      <div class="platter-lead">⏱ 24hr advance · Serves 4–6</div>
+    </div>
+    <div class="platter-right">
+      <span class="platter-price">$42</span>
+      <button class="enquire-btn" onclick="enquirePlatter('Lemon Herb Couscous Salad',42)">Enquire</button>
+    </div>
+  </div>
+
+  <div class="diamond-div"><div class="diamond-shape"></div></div>
+  <div class="category-label">Pasta by Trays</div>
+
+  <div class="platter-card">
+    <div class="platter-info">
+      <div class="platter-name">Seafood Marinara Tray</div>
+      <div class="platter-desc">pasta, prawns, calamari, mussels, rich marinara sauce</div>
+      <div class="platter-lead">⏱ 48hr advance · Serves 8–10</div>
+    </div>
+    <div class="platter-right">
+      <span class="platter-price">$80</span>
+      <button class="enquire-btn" onclick="enquirePlatter('Seafood Marinara Tray',80)">Enquire</button>
+    </div>
+  </div>
+
+  <div class="platter-card">
+    <div class="platter-info">
+      <div class="platter-name">Basil Pesto Pasta Tray</div>
+      <div class="platter-desc">pasta, in-house basil pesto, parmesan, toasted nuts, chicken or smoked salmon</div>
+      <div class="platter-lead">⏱ 48hr advance · Serves 8–10</div>
+    </div>
+    <div class="platter-right">
+      <span class="platter-price">$71</span>
+      <button class="enquire-btn" onclick="enquirePlatter('Basil Pesto Pasta Tray',71)">Enquire</button>
+    </div>
+  </div>
+
+  <div class="platter-card">
+    <div class="platter-info">
+      <div class="platter-name">Gourmet Beef Lasagna Tray</div>
+      <div class="platter-desc">layered pasta, rich meat sauce, creamy bechamel</div>
+      <div class="platter-lead">⏱ 48hr advance · Serves 8–10</div>
+    </div>
+    <div class="platter-right">
+      <span class="platter-price">$70</span>
+      <button class="enquire-btn" onclick="enquirePlatter('Gourmet Beef Lasagna Tray',70)">Enquire</button>
+    </div>
+  </div>
+
+  <div class="platter-card">
+    <div class="platter-info">
+      <div class="platter-name">Creamy Alfredo Tray</div>
+      <div class="platter-desc">pasta, rich creamy alfredo sauce, parmesan &amp; fresh parsley</div>
+      <div class="platter-lead">⏱ 48hr advance · Serves 8–10</div>
+    </div>
+    <div class="platter-right">
+      <span class="platter-price">$62</span>
+      <button class="enquire-btn" onclick="enquirePlatter('Creamy Alfredo Tray',62)">Enquire</button>
+    </div>
+  </div>
+
+  <div class="platter-card">
+    <div class="platter-info">
+      <div class="platter-name">Aglio Olio Pasta Tray</div>
+      <div class="platter-desc">pasta, sautéed garlic, chilli flakes, cherry tomatoes, chicken or smoked salmon</div>
+      <div class="platter-lead">⏱ 48hr advance · Serves 8–10</div>
+    </div>
+    <div class="platter-right">
+      <span class="platter-price">$62</span>
+      <button class="enquire-btn" onclick="enquirePlatter('Aglio Olio Pasta Tray',62)">Enquire</button>
+    </div>
+  </div>
+
+  <div class="platter-card">
+    <div class="platter-info">
+      <div class="platter-name">Herb Garlic Pasta Tray</div>
+      <div class="platter-desc">pasta, fresh herbs, cherry tomatoes, lemon zest, chicken or smoked salmon</div>
+      <div class="platter-lead">⏱ 48hr advance · Serves 8–10</div>
+    </div>
+    <div class="platter-right">
+      <span class="platter-price">$62</span>
+      <button class="enquire-btn" onclick="enquirePlatter('Herb Garlic Pasta Tray',62)">Enquire</button>
+    </div>
+  </div>
+
+  <div class="diamond-div"><div class="diamond-shape"></div></div>
+  <div class="category-label">Charcuterie</div>
+
+  <div class="platter-card">
+    <div class="platter-info">
+      <div class="platter-name">The Grand Charcuterie Board</div>
+      <div class="platter-desc">assorted cheese, smoked salmon, fresh fruits, crackers, soft bread, nuts and two dips</div>
+      <div class="platter-lead">⏱ 24hr advance · Serves 6–8</div>
+    </div>
+    <div class="platter-right">
+      <span class="platter-price">$116</span>
+      <button class="enquire-btn" onclick="enquirePlatter('The Grand Charcuterie Board',116)">Enquire</button>
+    </div>
+  </div>
+
+  <div class="platter-card">
+    <div class="platter-info">
+      <div class="platter-name">Charcuterie Cups</div>
+      <div class="platter-desc">six individual charcuterie cups, each $7.33 — perfect for sharing tables or gifting</div>
+      <div class="platter-lead">⏱ 24hr advance · Set of 6</div>
+    </div>
+    <div class="platter-right">
+      <span class="platter-price">$44</span>
+      <button class="enquire-btn" onclick="enquirePlatter('Charcuterie Cups (Set of 6)',44)">Enquire</button>
+    </div>
+  </div>
+
+  <div class="platter-card">
+    <div class="platter-info">
+      <div class="platter-name">The Gourmet Gift Box</div>
+      <div class="platter-desc">assorted cheese, fruits, cold cuts, smoked salmon, dark chocolate, crunchy pretzels, dipping sauce</div>
+      <div class="platter-lead">⏱ 24hr advance · 1 person</div>
+    </div>
+    <div class="platter-right">
+      <span class="platter-price">$35</span>
+      <button class="enquire-btn" onclick="enquirePlatter('The Gourmet Gift Box',35)">Enquire</button>
+    </div>
+  </div>
+
+  <!-- CATERING UPSELL — BOTTOM -->
+  <div class="catering-footer-card">
+    <div class="catering-footer-label">Full-Service Catering</div>
+    <div class="catering-footer-title">We Handle Everything</div>
+    <div class="catering-footer-desc">From office lunches to weddings and corporate dinners — Gourmet BN delivers custom menus built around your event, your headcount, and your vision. Trusted by Brunei's top companies since 2019.</div>
+    <div class="catering-footer-features">
+      <span class="catering-feature">Custom Menus</span>
+      <span class="catering-feature">Full Tray Setup</span>
+      <span class="catering-feature">20–500 Pax</span>
+      <span class="catering-feature">Corporate &amp; Private</span>
+      <span class="catering-feature">Dedicated Coordinator</span>
+    </div>
+    <button class="catering-cta" onclick="enquireCatering()">Get a Catering Quote</button>
+  </div>
+</div>
+
+<!-- 
+     MEAL PASSES PANEL — REDESIGNED
+ -->
+<div class="panel" id="panel-passes">
+  <div class="panel-header">
+    <div class="panel-title">Healthier Choices</div>
+    <div class="panel-rule"></div>
+  </div>
+
+  <!-- PASS HERO -->
+  <div class="pass-hero">
+    <div class="pass-hero-label">Healthier Choices — Delivered</div>
+    <div class="pass-hero-title">Stop Deciding.<br><em>Start Eating Well.</em></div>
+    <div class="pass-hero-sub">Every meal macro-counted, chef-prepared, and delivered to your door. No meal planning. No guesswork. Just food that works for your goals.</div>
+    <div class="pass-hero-stats">
+      <div class="pass-stat">
+        <span class="pass-stat-val">$10</span>
+        <span class="pass-stat-label">From / meal</span>
+      </div>
+      <div class="pass-stat">
+        <span class="pass-stat-val">Mon–Sat</span>
+        <span class="pass-stat-label">Delivery</span>
+      </div>
+      <div class="pass-stat">
+        <span class="pass-stat-val">3</span>
+        <span class="pass-stat-label">Plans</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAVINGS STRIP -->
+  <div class="pass-savings-strip">
+    <div class="pass-savings-dot"></div>
+    <div class="pass-savings-text"><strong>Better value than ordering daily.</strong> A 20-meal pass includes delivery every weekday for a month — no per-order fees, no daily decisions.</div>
+  </div>
+
+  <div class="pass-grid">
+
+    <!-- HIGH PROTEIN -->
+    <div class="pass-card featured">
+      <div class="pass-featured-label">Most Popular</div>
+      <div class="pass-card-header">
+        <div class="pass-card-left">
+          <div class="pass-plan">Plan 01</div>
+          <div class="pass-name">High Protein</div>
+          <div class="pass-best-for">Best for: gym-goers &amp; active lifestyles</div>
+        </div>
+        <div class="pass-icon"></div>
+      </div>
+      <div class="pass-desc">High-protein, macro-counted meals engineered for muscle growth and performance. Every meal hits generous protein targets to keep you fuelled and on track.</div>
+      <div class="pass-sizes">
+        <div class="pass-size" onclick="selectSize(this)">
+          <span class="pass-size-meals">10</span>
+          <span class="pass-size-label">Meals</span>
+          <span class="pass-size-price">$120</span>
+          <span class="pass-size-permeal">$12 / meal</span>
+        </div>
+        <div class="pass-size" onclick="selectSize(this)">
+          <span class="pass-size-meals">20</span>
+          <span class="pass-size-label">Meals</span>
+          <span class="pass-size-price">$240</span>
+          <span class="pass-size-permeal">$12 / meal</span>
+          <span class="pass-size-savings">~1 month</span>
+        </div>
+        <div class="pass-size" onclick="selectSize(this)">
+          <span class="pass-size-meals">40</span>
+          <span class="pass-size-label">Meals</span>
+          <span class="pass-size-price">$480</span>
+          <span class="pass-size-permeal">$12 / meal</span>
+          <span class="pass-size-savings">~2 months</span>
+        </div>
+      </div>
+      <div class="pass-perks">
+        <span class="pass-perk">Mon–Sat Delivery</span>
+        <span class="pass-perk">Macro-Counted</span>
+        <span class="pass-perk">Rotating Menu</span>
+        <span class="pass-perk">High Protein</span>
+      </div>
+      <button class="pass-cta" onclick="enquirePass('High Protein')">Get Started via WhatsApp</button>
+    </div>
+
+    <!-- KETO -->
+    <div class="pass-card">
+      <div class="pass-card-header">
+        <div class="pass-card-left">
+          <div class="pass-plan">Plan 02</div>
+          <div class="pass-name">Keto</div>
+          <div class="pass-best-for">Best for: fat loss &amp; metabolic health</div>
+        </div>
+        <div class="pass-icon"></div>
+      </div>
+      <div class="pass-desc">Low-carb, high-fat meals crafted to keep you in ketosis. Every ingredient chosen to support fat burning while keeping meals satisfying and flavourful.</div>
+      <div class="pass-sizes">
+        <div class="pass-size" onclick="selectSize(this)">
+          <span class="pass-size-meals">10</span>
+          <span class="pass-size-label">Meals</span>
+          <span class="pass-size-price">$110</span>
+          <span class="pass-size-permeal">$11 / meal</span>
+        </div>
+        <div class="pass-size" onclick="selectSize(this)">
+          <span class="pass-size-meals">20</span>
+          <span class="pass-size-label">Meals</span>
+          <span class="pass-size-price">$220</span>
+          <span class="pass-size-permeal">$11 / meal</span>
+          <span class="pass-size-savings">~1 month</span>
+        </div>
+        <div class="pass-size" onclick="selectSize(this)">
+          <span class="pass-size-meals">40</span>
+          <span class="pass-size-label">Meals</span>
+          <span class="pass-size-price">$440</span>
+          <span class="pass-size-permeal">$11 / meal</span>
+          <span class="pass-size-savings">~2 months</span>
+        </div>
+      </div>
+      <div class="pass-perks">
+        <span class="pass-perk">Mon–Sat Delivery</span>
+        <span class="pass-perk">Low Carb</span>
+        <span class="pass-perk">Macro-Counted</span>
+        <span class="pass-perk">Keto-Friendly</span>
+      </div>
+      <button class="pass-cta" onclick="enquirePass('Keto')">Get Started via WhatsApp</button>
+    </div>
+
+    <!-- BALANCE -->
+    <div class="pass-card">
+      <div class="pass-card-header">
+        <div class="pass-card-left">
+          <div class="pass-plan">Plan 03</div>
+          <div class="pass-name">Balance</div>
+          <div class="pass-best-for">Best for: everyday healthy eating</div>
+        </div>
+        <div class="pass-icon"></div>
+      </div>
+      <div class="pass-desc">Well-rounded, macro-counted meals for a sustainable healthy lifestyle. No restrictions, no extremes — just consistently good food that makes healthy eating effortless.</div>
+      <div class="pass-sizes">
+        <div class="pass-size" onclick="selectSize(this)">
+          <span class="pass-size-meals">10</span>
+          <span class="pass-size-label">Meals</span>
+          <span class="pass-size-price">$100</span>
+          <span class="pass-size-permeal">$10 / meal</span>
+        </div>
+        <div class="pass-size" onclick="selectSize(this)">
+          <span class="pass-size-meals">20</span>
+          <span class="pass-size-label">Meals</span>
+          <span class="pass-size-price">$200</span>
+          <span class="pass-size-permeal">$10 / meal</span>
+          <span class="pass-size-savings">~1 month</span>
+        </div>
+        <div class="pass-size" onclick="selectSize(this)">
+          <span class="pass-size-meals">40</span>
+          <span class="pass-size-label">Meals</span>
+          <span class="pass-size-price">$400</span>
+          <span class="pass-size-permeal">$10 / meal</span>
+          <span class="pass-size-savings">~2 months</span>
+        </div>
+      </div>
+      <div class="pass-perks">
+        <span class="pass-perk">Mon–Sat Delivery</span>
+        <span class="pass-perk">Balanced Macros</span>
+        <span class="pass-perk">Rotating Menu</span>
+        <span class="pass-perk">No Restrictions</span>
+      </div>
+      <button class="pass-cta" onclick="enquirePass('Balance')">Get Started via WhatsApp</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- CART OVERLAY -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-handle"></div>
+  <div class="cart-title">Your Order</div>
+  <div class="cart-upsell" id="cartUpsell" style="display:none">
+    <div class="cart-upsell-label">Add to your order</div>
+    <div class="cart-upsell-items" id="upsellItems"></div>
+  </div>
+  <div id="cartItems">
+    <div class="cart-empty">Your order is empty.<br>Add items from the menu above.</div>
+  </div>
+  <div class="cart-schedule" id="cartSchedule" style="display:none">
+    <div class="cart-schedule-label">When would you like this delivered?</div>
+    <div class="schedule-section-label">Timing</div>
+    <div class="schedule-row" id="timingRow">
+      <button class="schedule-btn" onclick="selectSchedule('timing','Lunch',this)">Lunch</button>
+      <button class="schedule-btn" onclick="selectSchedule('timing','Dinner',this)">Dinner</button>
+    </div>
+    <div class="schedule-section-label" style="margin-top:8px">Day</div>
+    <div class="schedule-row" id="dayRow">
+      <button class="schedule-btn" onclick="selectSchedule('day','Today',this)">Today</button>
+      <button class="schedule-btn" onclick="selectSchedule('day','Tomorrow',this)">Tomorrow</button>
+      <button class="schedule-btn" onclick="selectSchedule('day','Specify in chat',this)">Other</button>
+    </div>
+  </div>
+  <div class="cart-total-row" id="cartTotalRow" style="display:none">
+    <span class="cart-total-label">Total</span>
+    <span class="cart-total-amount" id="cartTotal">$0.00</span>
+  </div>
+  <div class="cart-delivery-note" id="cartDeliveryNote" style="display:none">+ delivery fee calculated at checkout</div>
+  <button class="whatsapp-btn" id="whatsappBtn" style="display:none" onclick="sendWhatsApp()">
+    <svg class="whatsapp-icon" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    Order via WhatsApp
+  </button>
+  <div class="cart-note" id="cartNote" style="display:none">We'll confirm your order and delivery details via WhatsApp</div>
+</div>
+
+<footer>+673 869 2886 &nbsp;·&nbsp; @gourmet_bn &nbsp;·&nbsp; Bandar Seri Begawan</footer>
+
+<script>
+  var cart = {};
+  var sauceSelections = {};
+  var schedule = { timing: '', day: '' };
+  var PHONE = '6738692886';
+  var UPSELLS = [
+    { name: 'Add-on: Extra Protein', price: 3.00, label: 'Extra Protein' },
+    { name: 'Add-on: Extra Sauce',   price: 1.50, label: 'Extra Sauce'   },
+    { name: 'Add-on: Extra Side',    price: 2.50, label: 'Extra Side'    }
+  ];
+
+  // TABS
+  function switchTab(id) {
+    var ids = ['delivery','platters','passes'];
+    document.querySelectorAll('.tab').forEach(function(t,i){ t.classList.toggle('active', ids[i]===id); });
+    document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+    document.getElementById('panel-'+id).classList.add('active');
+  }
+
+  // SCROLL TO ITEM
+  function scrollToItem(name) {
+    var card = document.querySelector('[data-item="'+name+'"]');
+    if (card) setTimeout(function(){ card.scrollIntoView({ behavior:'smooth', block:'center' }); }, 100);
+  }
+
+  // SAUCE SELECTION
+  function selectSauce(el, itemName, sauce) {
+    var picker = el.closest('.sauce-picker');
+    picker.querySelectorAll('.sauce-chip').forEach(function(c){ c.classList.remove('selected'); });
+    el.classList.add('selected');
+    sauceSelections[itemName] = sauce;
+  }
+
+  // ADD ITEM
+  function addItem(btn, name, price, sauceKey) {
+    if (!cart[name]) cart[name] = { price: price, qty: 0, sauce: '' };
+    cart[name].qty++;
+    if (sauceKey && sauceSelections[sauceKey]) {
+      cart[name].sauce = sauceSelections[sauceKey];
+    }
+    updateCartUI();
+    var right = btn.parentElement;
+    right.removeChild(btn);
+    var ctrl = document.createElement('div');
+    ctrl.className = 'qty-control';
+    ctrl.dataset.name = name;
+    var safeKey = name.replace(/[^a-z0-9]/gi,'_');
+    ctrl.innerHTML =
+      '<button class="qty-btn" data-action="dec" data-name="'+name+'" data-saucekey="'+(sauceKey||'')+'">−</button>'+
+      '<span class="qty-num" id="qty-'+safeKey+'">'+cart[name].qty+'</span>'+
+      '<button class="qty-btn" data-action="inc" data-name="'+name+'" data-saucekey="'+(sauceKey||'')+'">+</button>';
+    ctrl.addEventListener('click', function(e){
+      var b = e.target.closest('[data-action]');
+      if (!b) return;
+      changeQty(b.dataset.name, b.dataset.action==='inc'?1:-1, b, b.dataset.saucekey||null);
+    });
+    right.appendChild(ctrl);
+  }
+
+  function changeQty(name, delta, btn, sauceKey) {
+    if (!cart[name]) return;
+    cart[name].qty += delta;
+    if (sauceKey && sauceSelections[sauceKey]) {
+      cart[name].sauce = sauceSelections[sauceKey];
+    }
+    var key = name.replace(/[^a-z0-9]/gi,'_');
+    if (cart[name].qty <= 0) {
+      delete cart[name];
+      var ctrl = btn.closest('.qty-control');
+      var right = ctrl.parentElement;
+      right.removeChild(ctrl);
+      var priceEl = right.querySelector('.item-price, .addon-price');
+      var p = priceEl ? parseFloat(priceEl.textContent.replace('$','')) : 0;
+      var addBtn = document.createElement('div');
+      addBtn.className = 'add-btn';
+      addBtn.textContent = '+';
+      addBtn.addEventListener('click', function(){ addItem(addBtn, name, p, sauceKey); });
+      right.appendChild(addBtn);
+    } else {
+      var el = document.getElementById('qty-'+key);
+      if (el) el.textContent = cart[name].qty;
+    }
+    updateCartUI();
+  }
+
+  // CART UI
+  function updateCartUI() {
+    var items = Object.entries(cart);
+    var count = items.reduce(function(s,kv){ return s+kv[1].qty; }, 0);
+    var total = items.reduce(function(s,kv){ return s+kv[1].qty*kv[1].price; }, 0);
+
+    var badge = document.getElementById('cartCount');
+    badge.textContent = count;
+    badge.classList.toggle('visible', count > 0);
+
+    var container  = document.getElementById('cartItems');
+    var totalRow   = document.getElementById('cartTotalRow');
+    var waBtn      = document.getElementById('whatsappBtn');
+    var note       = document.getElementById('cartNote');
+    var upsell     = document.getElementById('cartUpsell');
+    var sched      = document.getElementById('cartSchedule');
+    var delNote    = document.getElementById('cartDeliveryNote');
+    var hasReal    = items.some(function(kv){ return !kv[0].startsWith('Add-on:'); });
+
+    if (items.length === 0) {
+      container.innerHTML = '<div class="cart-empty">Your order is empty.<br>Add items from the menu above.</div>';
+      totalRow.style.display = 'none';
+      waBtn.style.display = 'none';
+      note.style.display = 'none';
+      upsell.style.display = 'none';
+      sched.style.display = 'none';
+      delNote.style.display = 'none';
+    } else {
+      container.innerHTML = items.map(function(kv){
+        var name = kv[0]; var v = kv[1];
+        var sauceLine = v.sauce ? '<div class="cart-item-sauce">'+v.sauce+'</div>' : '';
+        return '<div class="cart-item">'+
+          '<div class="cart-item-info"><div class="cart-item-name">'+name+'</div>'+sauceLine+'</div>'+
+          '<span class="cart-item-qty">×'+v.qty+'</span>'+
+          '<span class="cart-item-price">$'+(v.qty*v.price).toFixed(2)+'</span>'+
+          '<button class="cart-remove" data-remove="'+name.replace(/"/g,'&quot;')+'">×</button>'+
+        '</div>';
+      }).join('');
+      document.querySelectorAll('.cart-remove').forEach(function(b){
+        b.addEventListener('click', function(){ removeFromCart(b.dataset.remove); });
+      });
+      document.getElementById('cartTotal').textContent = '$'+total.toFixed(2);
+      totalRow.style.display = 'flex';
+      waBtn.style.display = 'flex';
+      note.style.display = 'block';
+      delNote.style.display = 'block';
+      if (hasReal) { upsell.style.display='block'; renderUpsells(); sched.style.display='block'; }
+    }
+  }
+
+  function renderUpsells() {
+    var container = document.getElementById('upsellItems');
+    container.innerHTML = UPSELLS.map(function(u){
+      var inCart = !!cart[u.name];
+      return '<div class="upsell-chip'+(inCart?' in-cart':'')+'" data-uname="'+u.name+'" data-uprice="'+u.price+'">'+
+        '<div class="upsell-chip-name">'+(inCart?' ':'+ ')+u.label+'</div>'+
+        '<div class="upsell-chip-price">+$'+u.price.toFixed(2)+'</div></div>';
+    }).join('');
+    container.querySelectorAll('.upsell-chip').forEach(function(chip){
+      chip.addEventListener('click', function(){
+        var n = chip.dataset.uname;
+        var p = parseFloat(chip.dataset.uprice);
+        if (cart[n]) {
+          delete cart[n];
+          var ctrl = document.querySelector('.qty-control[data-name="'+n+'"]');
+          if (ctrl) {
+            var right = ctrl.parentElement;
+            var priceEl = right.querySelector('.addon-price');
+            var p2 = priceEl ? parseFloat(priceEl.textContent.replace('$','')) : p;
+            right.removeChild(ctrl);
+            var addBtn = document.createElement('div');
+            addBtn.className = 'add-btn';
+            addBtn.textContent = '+';
+            addBtn.addEventListener('click', function(){ addItem(addBtn, n, p2, null); });
+            right.appendChild(addBtn);
+          }
+        } else {
+          cart[n] = { price: p, qty: 1, sauce: '' };
+        }
+        updateCartUI();
+      });
+    });
+  }
+
+  function removeFromCart(name) {
+    delete cart[name];
+    var ctrl = document.querySelector('.qty-control[data-name="'+name+'"]');
+    if (ctrl) {
+      var right = ctrl.parentElement;
+      var priceEl = right.querySelector('.item-price, .addon-price');
+      var p = priceEl ? parseFloat(priceEl.textContent.replace('$','')) : 0;
+      right.removeChild(ctrl);
+      var addBtn = document.createElement('div');
+      addBtn.className = 'add-btn';
+      addBtn.textContent = '+';
+      addBtn.addEventListener('click', function(){ addItem(addBtn, name, p, null); });
+      right.appendChild(addBtn);
+    }
+    updateCartUI();
+  }
+
+  // SCHEDULE
+  function selectSchedule(type, value, btn) {
+    schedule[type] = value;
+    var rowId = type==='timing' ? 'timingRow' : 'dayRow';
+    document.getElementById(rowId).querySelectorAll('.schedule-btn').forEach(function(b){ b.classList.remove('selected'); });
+    btn.classList.add('selected');
+  }
+
+  // CART TOGGLE
+  function toggleCart() {
+    var overlay = document.getElementById('cartOverlay');
+    var drawer  = document.getElementById('cartDrawer');
+    var open    = drawer.classList.contains('open');
+    overlay.classList.toggle('open', !open);
+    drawer.classList.toggle('open', !open);
+  }
+
+  // WHATSAPP ORDER
+  function sendWhatsApp() {
+    var items = Object.entries(cart);
+    if (!items.length) return;
+    var total = items.reduce(function(s,kv){ return s+kv[1].qty*kv[1].price; }, 0);
+    var msg = 'Hello Gourmet BN! I would like to place an order:\n\n';
+    items.forEach(function(kv){
+      var name=kv[0]; var v=kv[1];
+      msg += '• '+name+' ×'+v.qty+' — $'+(v.qty*v.price).toFixed(2);
+      if (v.sauce) msg += ' ('+v.sauce+')';
+      msg += '\n';
+    });
+    msg += '\nOrder Total: $'+total.toFixed(2)+'\n(+ delivery fee to be confirmed)';
+    if (schedule.timing || schedule.day) {
+      msg += '\n\nDelivery Preference:';
+      if (schedule.timing) msg += '\nTiming: '+schedule.timing;
+      if (schedule.day)    msg += '\nDay: '+schedule.day;
+    }
+    msg += '\n\nPlease confirm my order. Thank you!';
+    window.open('https://wa.me/'+PHONE+'?text='+encodeURIComponent(msg),'_blank');
+  }
+
+  // PLATTER ENQUIRY
+  function enquirePlatter(name, price) {
+    var msg = 'Hello Gourmet BN! I\'d like to enquire about the *'+name+'* ($'+price+').\n\nCould you please share availability and lead time? Thank you!';
+    window.open('https://wa.me/'+PHONE+'?text='+encodeURIComponent(msg),'_blank');
+  }
+
+  // CATERING ENQUIRY
+  function enquireCatering() {
+    var msg = 'Hello Gourmet BN! I\'d like to enquire about your *Corporate & Event Catering* packages.\n\nCould you please share more details on your tiers, pricing, and availability? Thank you!';
+    window.open('https://wa.me/'+PHONE+'?text='+encodeURIComponent(msg),'_blank');
+  }
+
+  // PASS ENQUIRY
+  function enquirePass(plan) {
+    var msg = 'Hello Gourmet BN! I\'m interested in the *'+plan+' Meal Pass*.\n\nCould you share more details and how to get started? Thank you!';
+    window.open('https://wa.me/'+PHONE+'?text='+encodeURIComponent(msg),'_blank');
+  }
+
+  // PASS SIZE SELECT
+  function selectSize(el) {
+    el.closest('.pass-card').querySelectorAll('.pass-size').forEach(function(s){ s.classList.remove('selected'); });
+    el.classList.add('selected');
+  }
+</script>
+</body>
+</html>
