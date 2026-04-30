@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GourmetBN — Ala-Carte Delivery Menu</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --slate: #2A2E35;
+    --champagne: #E8E0D0;
+    --champagne-dim: #C4B89A;
+    --sage: #7A8C6E;
+    --sage-light: #9AAD8C;
+    --gold: #C4A55A;
+    --gold-dim: #9E8344;
+  }
+
+  body {
+    background: #1A1C20;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 40px 20px;
+    font-family: 'Jost', sans-serif;
+  }
+
+  .menu-card {
+    width: 420px;
+    background: var(--slate);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .menu-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(196,165,90,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(122,140,110,0.06) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .menu-inner {
+    position: relative;
+    z-index: 1;
+    padding: 44px 32px 40px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+    padding-bottom: 24px;
+    border-bottom: 0.5px solid rgba(196,165,90,0.3);
+  }
+
+  .brand-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    font-weight: 300;
+    letter-spacing: 14px;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .brand-tagline {
+    font-size: 8px;
+    font-weight: 300;
+    letter-spacing: 4px;
+    color: var(--champagne-dim);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  .menu-title-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .menu-title-line {
+    width: 28px;
+    height: 0.5px;
+    background: var(--sage);
+  }
+
+  .menu-title {
+    font-size: 9px;
+    font-weight: 400;
+    letter-spacing: 5px;
+    color: var(--sage-light);
+    text-transform: uppercase;
+  }
+
+  .category { margin-bottom: 20px; }
+
+  .category-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .category-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    color: var(--champagne);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .category-rule {
+    flex: 1;
+    height: 0.5px;
+    background: linear-gradient(to right, rgba(232,224,208,0.2), transparent);
+  }
+
+  .item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 7px 0;
+    border-bottom: 0.5px solid rgba(232,224,208,0.06);
+    gap: 12px;
+  }
+
+  .item:last-child { border-bottom: none; }
+
+  .item-left {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .item-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .item-name {
+    font-size: 11.5px;
+    font-weight: 400;
+    color: var(--champagne);
+    letter-spacing: 0.3px;
+    line-height: 1.4;
+  }
+
+  .item-desc {
+    font-size: 9px;
+    font-weight: 300;
+    color: var(--champagne-dim);
+    letter-spacing: 0.2px;
+    line-height: 1.5;
+    margin-top: 3px;
+    font-style: italic;
+  }
+
+  .item-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--gold);
+    white-space: nowrap;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+    padding-top: 1px;
+  }
+
+  .new-badge {
+    font-size: 7px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    color: var(--sage);
+    text-transform: uppercase;
+    border: 0.5px solid var(--sage);
+    padding: 1px 5px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0;
+  }
+
+  .divider-line {
+    flex: 1;
+    height: 0.5px;
+    background: rgba(196,165,90,0.15);
+  }
+
+  .divider-diamond {
+    width: 5px;
+    height: 5px;
+    background: var(--gold-dim);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+  }
+
+  .footer {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 0.5px solid rgba(196,165,90,0.3);
+    text-align: center;
+  }
+
+  .footer-contact {
+    font-size: 9px;
+    font-weight: 300;
+    color: var(--champagne-dim);
+    letter-spacing: 1.5px;
+    line-height: 1.8;
+  }
+
+  .corner-accent {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    border-color: rgba(196,165,90,0.25);
+    border-style: solid;
+  }
+
+  .corner-tl { top: 14px; left: 14px; border-width: 1px 0 0 1px; }
+  .corner-tr { top: 14px; right: 14px; border-width: 1px 1px 0 0; }
+  .corner-bl { bottom: 14px; left: 14px; border-width: 0 0 1px 1px; }
+  .corner-br { bottom: 14px; right: 14px; border-width: 0 1px 1px 0; }
+</style>
+</head>
+<body>
+
+<div class="menu-card">
+  <div class="corner-accent corner-tl"></div>
+  <div class="corner-accent corner-tr"></div>
+  <div class="corner-accent corner-bl"></div>
+  <div class="corner-accent corner-br"></div>
+
+  <div class="menu-inner">
+
+    <div class="header">
+      <div class="brand-name">GOURMET</div>
+      <div class="brand-tagline">Where Flavor Meets Convenience</div>
+      <div class="menu-title-wrap">
+        <div class="menu-title-line"></div>
+        <div class="menu-title">Ala-Carte Delivery Menu</div>
+        <div class="menu-title-line"></div>
+      </div>
+    </div>
+
+    <!-- POULTRY -->
+    <div class="category">
+      <div class="category-header">
+        <div class="category-name">Poultry</div>
+        <div class="category-rule"></div>
+      </div>
+      <div class="item">
+        <div class="item-left">
+          <div class="item-top"><span class="item-name">Herb Grilled Chicken Bowl</span></div>
+          <div class="item-desc">choice of chicken breast or quarter, garlic rice, vegetables, boiled egg, teriyaki or chimichurri</div>
+        </div>
+        <span class="item-price">$8.90</span>
+      </div>
+      <div class="item">
+        <div class="item-left">
+          <div class="item-top"><span class="item-name">Panko Crusted Chicken</span></div>
+          <div class="item-desc">panko crusted chicken, cabbage slaw, rice, lemon mayo or homemade tonkatsu sauce</div>
+        </div>
+        <span class="item-price">$7.90</span>
+      </div>
+      <div class="item">
+        <div class="item-left">
+          <div class="item-top"><span class="item-name">Smoky Chicken Burrito</span></div>
+          <div class="item-desc">chicken burrito, charred corn, rice, salsa, garlic yogurt</div>
+        </div>
+        <span class="item-price">$8.90</span>
+      </div>
+      <div class="item">
+        <div class="item-left">
+          <div class="item-top"><span class="item-name">Baked Chicken & Sweet Potato Fries</span></div>
+          <div class="item-desc">baked chicken breast or quarter, sweet potato fries, roasted vegetables, slaw, boiled egg, teriyaki, salsa or honey mustard</div>
+        </div>
+        <span class="item-price">$9.90</span>
+      </div>
+      <div class="item">
+        <div class="item-left">
+          <div class="item-top"><span class="item-name">Lemon Herb Chicken, Caulirice</span></div>
+          <div class="item-desc">baked chicken breast, cauliflower rice, roasted vegetables, slaw, boiled egg, chimichurri or salsa</div>
+        </div>
+        <span class="item-price">$8.90</span>
+      </div>
+    </div>
+
+    <div class="section-divider">
+      <div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div>
+    </div>
+
+    <!-- MEAT -->
+    <div class="category">
+      <div class="category-header">
+        <div class="category-name">Meat</div>
+        <div class="category-rule"></div>
+      </div>
+      <div class="item">
+        <div class="item-left">
+          <div class="item-top"><span class="item-name">Garlic Beef Don</span></div>
+          <div class="item-desc">beef slices, garlic rice, edamame, slaw, poached egg, teriyaki or honey bbq sauce</div>
+        </div>
+        <span class="item-price">$11.90</span>
+      </div>
+      <div class="item">
+        <div class="item-left">
+          <div class="item-top"><span class="item-name">Smoky Beef Burrito</span></div>
+          <div class="item-desc">beef burrito, charred corn, rice, salsa, garlic yogurt</div>
+        </div>
+        <span class="item-price">$9.90</span>
+      </div>
+      <div class="item">
+        <div class="item-left">
+          <div class="item-top"><span class="item-name">Flank Steak Garden Bowl</span></div>
+          <div class="item-desc">beef slices, garden salad, boiled egg, half avocado, roasted sesame, honey mustard or garlic yogurt</div>
+        </div>
+        <span class="item-price">$9.90</span>
+      </div>
+      <div class="item">
+        <div class="item-left">
+          <div class="item-top"><span class="item-name">Premium Flank Steak Bowl</span></div>
+          <div class="item-desc">grilled flank steak, charred corn, roasted vegetables, garlic rice or roasted potatoes</div>
+        </div>
+        <span class="item-price">$13.90</span>
+      </div>
+      <div class="item">
+        <div class="item-left">
+          <div class="item-top">
+            <span class="item-name">Seoul Beef Bowl</span>
+            <span class="new-badge">New</span>
+          </div>
+          <div class="item-desc">beef bites, garlic rice, edamame, slaw, sesame, honey bbq</div>
+        </div>
+        <span class="item-price">$11.90</span>
+      </div>
+    </div>
+
+    <div class="section-divider">
+      <div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div>
+    </div>
+
+    <!-- SEAFOOD -->
+    <div class="category">
+      <div class="category-header">
+        <div class="category-name">Seafood</div>
+        <div class="category-rule"></div>
+      </div>
+      <div class="item">
+        <div class="item-left">
+          <div class="item-top"><span class="item-name">Baked Salmon Bowl</span></div>
+          <div class="item-desc">baked salmon, rice, slaw, egg, roasted vegetables, choice of teriyaki, chimichurri or honey dijon</div>
+        </div>
+        <span class="item-price">$11.90</span>
+      </div>
+      <div class="item">
+        <div class="item-left">
+          <div class="item-top"><span class="item-name">Seared Tuna Bowl</span></div>
+          <div class="item-desc">grilled tuna, rice, slaw, egg, roasted vegetables, choice of teriyaki, chimichurri or honey dijon</div>
+        </div>
+        <span class="item-price">$11.90</span>
+      </div>
+      <div class="item">
+        <div class="item-left">
+          <div class="item-top"><span class="item-name">Chimichurri Mackerel Bowl</span></div>
+          <div class="item-desc">grilled mackerel, garlic rice, slaw, roasted vegetables, teriyaki, chimichurri or honey mustard</div>
+        </div>
+        <span class="item-price">$9.90</span>
+      </div>
+      <div class="item">
+        <div class="item-left">
+          <div class="item-top"><span class="item-name">Garlic Butter Prawn Bowl</span></div>
+          <div class="item-desc">garlic butter prawns, rice, slaw, roasted vegetables, teriyaki or chimichurri</div>
+        </div>
+        <span class="item-price">$9.90</span>
+      </div>
+    </div>
+
+    <div class="section-divider">
+      <div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div>
+    </div>
+
+    <!-- PASTA -->
+    <div class="category">
+      <div class="category-header">
+        <div class="category-name">Pasta</div>
+        <div class="category-rule"></div>
+      </div>
+      <div class="item">
+        <div class="item-left">
+          <div class="item-top"><span class="item-name">Basil Pesto Chicken Linguine</span></div>
+          <div class="item-desc">linguine, in-house made pesto, grilled chicken</div>
+        </div>
+        <span class="item-price">$10.90</span>
+      </div>
+      <div class="item">
+        <div class="item-left">
+          <div class="item-top"><span class="item-name">Basil Pesto Salmon Linguine</span></div>
+          <div class="item-desc">linguine, in-house made pesto, flaky salmon</div>
+        </div>
+        <span class="item-price">$11.90</span>
+      </div>
+      <div class="item">
+        <div class="item-left">
+          <div class="item-top"><span class="item-name">Creamy Carbonara</span></div>
+          <div class="item-desc">linguine, yolk, cream sauce, parmesan, chicken</div>
+        </div>
+        <span class="item-price">$11.90</span>
+      </div>
+      <div class="item">
+        <div class="item-left">
+          <div class="item-top"><span class="item-name">Aglio Olio Chicken</span></div>
+          <div class="item-desc">linguine, garlic, olive oil, chilli flakes, chicken</div>
+        </div>
+        <span class="item-price">$10.90</span>
+      </div>
+      <div class="item">
+        <div class="item-left">
+          <div class="item-top"><span class="item-name">Aglio Olio Salmon</span></div>
+          <div class="item-desc">linguine, garlic, olive oil, chilli flakes, flaky salmon</div>
+        </div>
+        <span class="item-price">$11.90</span>
+      </div>
+      <div class="item">
+        <div class="item-left">
+          <div class="item-top">
+            <span class="item-name">Panko Chicken Aglio Olio</span>
+            <span class="new-badge">New</span>
+          </div>
+          <div class="item-desc">linguine, garlic, olive oil, chilli flakes, panko crusted chicken, parmesan</div>
+        </div>
+        <span class="item-price">$11.90</span>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div class="footer-contact">+673 869 2886 &nbsp;|&nbsp; @gourmet_bn</div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
